@@ -1,4 +1,4 @@
-import { errorCuerpoInvalido, ErrorDominio } from './errores';
+import { errorCuerpoInvalido, ErrorDominio } from './errores.js';
 
 /** Límite máximo del cuerpo (bytes reales leídos), independiente de Content-Length. */
 export const LIMITE_CUERPO_BYTES = 16 * 1024;
