@@ -838,6 +838,138 @@
     (function () {
       'use strict';
 
+      /* Observabilidad ligera del cliente: sin DSN en el repositorio.
+         Solo se activa si /api/observabilidad/config devuelve un DSN. */
+      var REGEX_CORREO = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+      var HEADERS_SENSIBLES = {
+        authorization: true,
+        'proxy-authorization': true,
+        cookie: true,
+        'set-cookie': true,
+        'x-api-key': true
+      };
+      var CDN_SENTRY = 'https://browser.sentry-cdn.com/10.78.2/bundle.min.js';
+      var MAX_PENDIENTES = 20;
+      var pendientes = [];
+      var enviar = null;
+
+      function redactarCorreos(texto) {
+        return String(texto).replace(REGEX_CORREO, '[correo redactado]');
+      }
+
+      function redactarValor(valor, profundidad) {
+        if (profundidad > 5) return '[redactado]';
+        if (typeof valor === 'string') return redactarCorreos(valor);
+        if (Array.isArray(valor)) {
+          return valor.map(function (elemento) { return redactarValor(elemento, profundidad + 1); });
+        }
+        if (valor && typeof valor === 'object') {
+          var salida = {};
+          Object.keys(valor).forEach(function (clave) {
+            salida[clave] = redactarValor(valor[clave], profundidad + 1);
+          });
+          return salida;
+        }
+        return valor;
+      }
+
+      function redactarEvento(evento) {
+        if (!evento) return evento;
+        if (evento.message) evento.message = redactarCorreos(evento.message);
+        if (evento.transaction) evento.transaction = redactarCorreos(evento.transaction);
+        if (evento.exception && evento.exception.values) {
+          evento.exception.values.forEach(function (excepcion) {
+            if (excepcion && excepcion.value) excepcion.value = redactarCorreos(excepcion.value);
+          });
+        }
+        if (evento.request) {
+          delete evento.request.data;
+          delete evento.request.cookies;
+          if (evento.request.headers) {
+            Object.keys(evento.request.headers).forEach(function (clave) {
+              if (HEADERS_SENSIBLES[clave.toLowerCase()]) delete evento.request.headers[clave];
+            });
+          }
+          if (evento.request.url) evento.request.url = redactarCorreos(evento.request.url);
+          if (evento.request.query_string) {
+            evento.request.query_string = redactarCorreos(evento.request.query_string);
+          }
+        }
+        if (evento.user) {
+          delete evento.user.email;
+          delete evento.user.ip_address;
+        }
+        if (evento.extra) evento.extra = redactarValor(evento.extra, 0);
+        if (evento.contexts) evento.contexts = redactarValor(evento.contexts, 0);
+        if (evento.breadcrumbs) {
+          evento.breadcrumbs = evento.breadcrumbs.map(function (miga) {
+            if (miga && miga.message) miga.message = redactarCorreos(miga.message);
+            if (miga && miga.data) miga.data = redactarValor(miga.data, 0);
+            return miga;
+          });
+        }
+        return evento;
+      }
+
+      function registrar(entrada) {
+        if (enviar) {
+          enviar(entrada);
+          return;
+        }
+        if (pendientes.length < MAX_PENDIENTES) pendientes.push(entrada);
+      }
+
+      window.addEventListener('error', function (evento) {
+        registrar({
+          error: evento.error || null,
+          mensaje: evento.message || 'Error no controlado'
+        });
+      });
+
+      window.addEventListener('unhandledrejection', function (evento) {
+        var motivo = evento.reason;
+        registrar({
+          error: motivo instanceof Error ? motivo : null,
+          mensaje: (motivo && motivo.message) || String(motivo || 'Promesa rechazada')
+        });
+      });
+
+      function activarSentry(config) {
+        var script = document.createElement('script');
+        script.src = CDN_SENTRY;
+        script.crossOrigin = 'anonymous';
+        script.onload = function () {
+          if (!window.Sentry || typeof window.Sentry.init !== 'function') return;
+          window.Sentry.init({
+            dsn: config.dsn,
+            environment: config.environment,
+            release: config.release,
+            sendDefaultPii: false,
+            tracesSampleRate: 0,
+            beforeSend: redactarEvento
+          });
+          enviar = function (entrada) {
+            window.Sentry.captureException(entrada.error || new Error(entrada.mensaje));
+          };
+          while (pendientes.length) enviar(pendientes.shift());
+        };
+        script.onerror = function () {};
+        document.head.appendChild(script);
+      }
+
+      fetch('/api/observabilidad/config', { headers: { accept: 'application/json' } })
+        .then(function (respuesta) { return respuesta.ok ? respuesta.json() : null; })
+        .then(function (config) {
+          if (config && typeof config.dsn === 'string' && config.dsn) activarSentry(config);
+        })
+        .catch(function () {});
+    })();
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
       /* =====================================================================
        * 1. FONDO MATRIX (2 capas, Katakana + ASCII + hex)
        * ===================================================================== */
