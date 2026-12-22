@@ -1,8 +1,8 @@
-import { json, leerCuerpoJson, respuestaError, sinContenido } from '../../lib/http';
-import { crearRepositorioSupabase } from '../../lib/usuarios/repositorio';
-import { crearServicioUsuarios, type ServicioUsuarios } from '../../lib/usuarios/servicio';
-import { validarId } from '../../lib/usuarios/validacion';
-import { crearClienteSupabase } from '../../lib/supabase/cliente';
+import { json, leerCuerpoJson, respuestaError, sinContenido } from '../../lib/http.js';
+import { crearRepositorioSupabase } from '../../lib/usuarios/repositorio.js';
+import { crearServicioUsuarios, type ServicioUsuarios } from '../../lib/usuarios/servicio.js';
+import { validarId } from '../../lib/usuarios/validacion.js';
+import { crearClienteSupabase } from '../../lib/supabase/cliente.js';
 
 let servicioPorDefecto: ServicioUsuarios | null = null;
 

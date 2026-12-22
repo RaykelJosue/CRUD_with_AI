@@ -3,9 +3,9 @@ import {
   errorCorreoEliminado,
   errorCorreoYaRegistrado,
   errorNoEncontrado,
-} from '../errores';
-import type { RepositorioUsuarios, Usuario } from './tipos';
-import { validarActualizar, validarCrear, validarId } from './validacion';
+} from '../errores.js';
+import type { RepositorioUsuarios, Usuario } from './tipos.js';
+import { validarActualizar, validarCrear, validarId } from './validacion.js';
 
 export function crearServicioUsuarios(repo: RepositorioUsuarios) {
   return {

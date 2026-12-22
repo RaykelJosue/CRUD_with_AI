@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { errorIdInvalido, errorValidacion } from '../errores';
-import type { EntradaActualizar, EntradaCrear } from './tipos';
+import { errorIdInvalido, errorValidacion } from '../errores.js';
+import type { EntradaActualizar, EntradaCrear } from './tipos.js';
 
 const correoSchema = z
   .string()
