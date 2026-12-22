@@ -23,7 +23,7 @@ describe('validarCrear', () => {
     expect(entrada.correo).toBe(correo('ana'));
     expect(entrada.nombre).toBe('Ana');
     expect(entrada.pais).toBe('Chile');
-    expect(entrada.estatus).toBe('FALLO_INTENCIONAL');
+    expect(entrada.estatus).toBe('Activo');
   });
 
   it('rechaza un correo con formato inválido', () => {
