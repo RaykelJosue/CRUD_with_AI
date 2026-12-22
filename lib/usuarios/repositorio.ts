@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ErrorConflictoUnico } from '../errores';
+import { ErrorConflictoUnico } from '../errores.js';
 import type {
   EntradaActualizar,
   EntradaCrear,
   RepositorioUsuarios,
   Usuario,
   UsuarioExistente,
-} from './tipos';
+} from './tipos.js';
 
 const COLUMNAS = 'id, correo, nombre, pais, estatus, creado_en, actualizado_en';
 
