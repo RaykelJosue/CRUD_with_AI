@@ -1,4 +1,6 @@
 import { json, leerCuerpoJson, respuestaError, sinContenido } from '../../lib/http.js';
+import { ErrorDominio } from '../../lib/errores.js';
+import { reportarErrorInesperado } from '../../lib/observabilidad/sentry.js';
 import { crearRepositorioSupabase } from '../../lib/usuarios/repositorio.js';
 import { crearServicioUsuarios, type ServicioUsuarios } from '../../lib/usuarios/servicio.js';
 import { validarId } from '../../lib/usuarios/validacion.js';
@@ -27,6 +29,9 @@ export function crearHandlersUsuario(servicio: ServicioUsuarios) {
       const id = extraerId(request);
       return json({ data: await servicio.obtener(id) }, 200);
     } catch (error) {
+      if (!(error instanceof ErrorDominio)) {
+        await reportarErrorInesperado(error, { metodo: 'GET', ruta: '/api/usuarios/:id' });
+      }
       return respuestaError(error);
     }
   }
@@ -37,6 +42,9 @@ export function crearHandlersUsuario(servicio: ServicioUsuarios) {
       const cuerpo = await leerCuerpoJson(request);
       return json({ data: await servicio.actualizar(id, cuerpo) }, 200);
     } catch (error) {
+      if (!(error instanceof ErrorDominio)) {
+        await reportarErrorInesperado(error, { metodo: 'PATCH', ruta: '/api/usuarios/:id' });
+      }
       return respuestaError(error);
     }
   }
@@ -47,6 +55,9 @@ export function crearHandlersUsuario(servicio: ServicioUsuarios) {
       await servicio.eliminar(id);
       return sinContenido();
     } catch (error) {
+      if (!(error instanceof ErrorDominio)) {
+        await reportarErrorInesperado(error, { metodo: 'DELETE', ruta: '/api/usuarios/:id' });
+      }
       return respuestaError(error);
     }
   }

@@ -1,4 +1,6 @@
 import { json, leerCuerpoJson, respuestaError } from '../../lib/http.js';
+import { ErrorDominio } from '../../lib/errores.js';
+import { reportarErrorInesperado } from '../../lib/observabilidad/sentry.js';
 import { crearRepositorioSupabase } from '../../lib/usuarios/repositorio.js';
 import { crearServicioUsuarios, type ServicioUsuarios } from '../../lib/usuarios/servicio.js';
 import { crearClienteSupabase } from '../../lib/supabase/cliente.js';
@@ -18,6 +20,9 @@ export function crearHandlersIndex(servicio: ServicioUsuarios) {
       const usuarios = await servicio.listar();
       return json({ data: usuarios }, 200);
     } catch (error) {
+      if (!(error instanceof ErrorDominio)) {
+        await reportarErrorInesperado(error, { metodo: 'GET', ruta: '/api/usuarios' });
+      }
       return respuestaError(error);
     }
   }
@@ -28,6 +33,9 @@ export function crearHandlersIndex(servicio: ServicioUsuarios) {
       const usuario = await servicio.crear(cuerpo);
       return json({ data: usuario }, 201);
     } catch (error) {
+      if (!(error instanceof ErrorDominio)) {
+        await reportarErrorInesperado(error, { metodo: 'POST', ruta: '/api/usuarios' });
+      }
       return respuestaError(error);
     }
   }
