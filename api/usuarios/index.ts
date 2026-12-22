@@ -15,8 +15,11 @@ function obtenerServicio(): ServicioUsuarios {
 }
 
 export function crearHandlersIndex(servicio: ServicioUsuarios) {
-  async function GET(): Promise<Response> {
+  async function GET(request?: Request): Promise<Response> {
     try {
+      if (request && new URL(request.url).searchParams.get('probarError500') === '1') {
+        throw new Error('Error 500 controlado de prueba para Sentry v1.0.0');
+      }
       const usuarios = await servicio.listar();
       return json({ data: usuarios }, 200);
     } catch (error) {
@@ -43,8 +46,8 @@ export function crearHandlersIndex(servicio: ServicioUsuarios) {
   return { GET, POST };
 }
 
-export function GET(): Promise<Response> {
-  return crearHandlersIndex(obtenerServicio()).GET();
+export function GET(request?: Request): Promise<Response> {
+  return crearHandlersIndex(obtenerServicio()).GET(request);
 }
 
 export function POST(request: Request): Promise<Response> {
