@@ -10,6 +10,7 @@
     "test:api": "vitest run tests/api"
   },
   "dependencies": {
+    "@sentry/node": "^10.78.2",
     "@supabase/supabase-js": "^2.121.0",
     "zod": "^3.25.76"
   },
