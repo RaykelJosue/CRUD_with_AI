@@ -120,6 +120,29 @@ describe('PATCH /api/usuarios/:id', () => {
     const cuerpo = (await patch.json()) as any;
     expect(cuerpo.data.estatus).toBe('No activo');
   });
+
+  it('devuelve 400 si el cuerpo no es JSON válido', async () => {
+    const { handlers } = montar(inicial());
+    const request = new Request(url(UUID_A), {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: '{ no-json',
+    });
+
+    const respuesta = await handlers.PATCH(request);
+    expect(respuesta.status).toBe(400);
+    const cuerpo = (await respuesta.json()) as any;
+    expect(cuerpo.error.codigo).toBe('CUERPO_INVALIDO');
+  });
+
+  it('devuelve 400 con campos cuando la validación falla', async () => {
+    const { handlers } = montar(inicial());
+    const respuesta = await handlers.PATCH(peticion(UUID_A, 'PATCH', { correo: 'malo' }));
+    expect(respuesta.status).toBe(400);
+    const cuerpo = (await respuesta.json()) as any;
+    expect(cuerpo.error.codigo).toBe('VALIDACION');
+    expect(cuerpo.error.campos).toBeDefined();
+  });
 });
 
 describe('DELETE /api/usuarios/:id (soft delete)', () => {
