@@ -15,6 +15,7 @@ Reglas y contexto para agentes de IA (y personas) que trabajen en este proyecto.
 
 ```bash
 npm run lint        # ESLint sobre todo el proyecto
+npm run typecheck   # comprobación de tipos con tsc --noEmit
 npm run test:unit   # pruebas unitarias (Vitest)
 npm run test:api    # pruebas de endpoints (Vitest)
 vercel dev          # servidor local con funciones de /api
@@ -76,6 +77,6 @@ Antes de tocar una tarea, lee la skill correspondiente:
 
 ### Cierre de tareas
 
-- Antes de dar una tarea por terminada: ejecutar `npm run lint`, `npm run test:unit` y `npm run test:api`, y mostrar el resultado.
+- Antes de dar una tarea por terminada: ejecutar `npm run lint`, `npm run typecheck`, `npm run test:unit` y `npm run test:api`, y mostrar el resultado.
 - No desactivar ni borrar tests para que pase el CI.
 - Preguntar antes de añadir dependencias.
